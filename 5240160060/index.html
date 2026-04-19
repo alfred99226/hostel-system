@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>HostelFlow | Management System</title>
+    <!-- Font Awesome 6 (Free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #f2f1f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Main app container */
+        .app-container {
+            max-width: 1400px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* Header / Top bar */
+        .top-bar {
+            background: #0f172a;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            color: #38bdf8;
+            font-weight: 400;
+        }
+
+        .stats-badge {
+            background: #1e293b;
+            padding: 8px 18px;
+            border-radius: 60px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .stat-item i {
+            color: #38bdf8;
+        }
+
+        /* dashboard tabs navigation */
+        .nav-tabs {
+            display: flex;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0 2rem;
+            gap: 0.5rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 1rem 1.8rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #475569;
+            transition: 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn i {
+            margin-right: 8px;
+        }
+
+        .tab-btn.active {
+            color: #0f172a;
+            border-bottom-color: #3b82f6;
+        }
+
+        .tab-btn:hover:not(.active) {
+            color: #0f172a;
+            background: #f8fafc;
+        }
+
+        /* dashboard content panels */
+        .dashboard-panel {
+            display: none;
+            padding: 2rem;
+            background: #f8fafc;
+            animation: fade 0.25s ease;
+        }
+
+        .dashboard-panel.active-panel {
+            display: block;
+        }
+
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(6px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* cards & grids */
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03), 0 1px 2px rgba(0,0,0,0.05);
+            border: 1px solid #eef2ff;
+            transition: 0.1s;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .stat-info h3 {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #475569;
+            letter-spacing: 0.3px;
+        }
+
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .stat-icon {
+            font-size: 2.2rem;
+            color: #3b82f6;
+            opacity: 0.7;
+        }
+
+        /* tables & forms */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.5rem;
+        }
+
+        .data-table th, .data-table td {
+            text-align: left;
+            padding: 12px 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table th {
+            font-weight: 600;
+            color: #334155;
+            font-size: 0.85rem;
+        }
+
+        .badge {
+            background: #e2e3e8;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge.paid { background: #dcfce7; color: #15803d; }
+        .badge.pending { background: #fff3e3; color: #b45309; }
+        .badge.occupied { background: #dbeafe; color: #1e40af; }
+        .badge.available { background: #e6f7e6; color: #2b6e2f; }
+
+        button {
+            background: #0f172a;
+            border: none;
+            color: white;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button.small {
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            background: #eef2ff;
+            color: #1e293b;
+        }
+
+        button.small:hover {
+            background: #cbd5e1;
+        }
+
+        button.primary {
+            background: #2563eb;
+        }
+
+        button.primary:hover {
+            background: #1d4ed8;
+        }
+
+        button.danger {
+            background: #ef4444;
+        }
+
+        button.danger:hover {
+            background: #dc2626;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 1rem;
+            align-items: flex-end;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 4px;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 14px;
+            border: 1px solid #cbd5e1;
+            background: white;
+        }
+
+        .room-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .room-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            transition: 0.1s;
+            cursor: pointer;
+        }
+
+        .room-card.occupied {
+            background: #fef2f2;
+            border-left: 5px solid #ef4444;
+        }
+
+        .room-card.available {
+            background: #f0fdf4;
+            border-left: 5px solid #22c55e;
+        }
+
+        .room-number {
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .action-icon {
+            color: #3b82f6;
+            margin: 0 4px;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .action-icon:hover {
+            color: #1d4ed8;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        footer {
+            background: white;
+            padding: 1rem 2rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #64748b;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        @media (max-width: 700px) {
+            .top-bar { flex-direction: column; align-items: start; }
+            .nav-tabs { overflow-x: auto; }
+            .tab-btn { white-space: nowrap; }
+            .dashboard-panel { padding: 1rem; }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 500px;
+            width: 90%;
+            border-radius: 32px;
+            padding: 1.8rem;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="top-bar">
+        <div class="logo">
+            <h1>🏠 Hostel<span>Flow</span></h1>
+            <p style="font-size: 0.75rem; opacity: 0.8;">smart hostel management</p>
+        </div>
+        <div class="stats-badge">
+            <div class="stat-item"><i class="fas fa-bed"></i> <span id="totalRoomsHeader">0</span> Rooms</div>
+            <div class="stat-item"><i class="fas fa-user-friends"></i> <span id="totalOccupantsHeader">0</span> Occupants</div>
+        </div>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" data-tab="dashboard"><i class="fas fa-chart-line"></i> Main Dashboard</button>
+        <button class="tab-btn" data-tab="rooms"><i class="fas fa-door-open"></i> Rooms & Occupancy</button>
+        <button class="tab-btn" data-tab="residents"><i class="fas fa-users"></i> Residents</button>
+        <button class="tab-btn" data-tab="payments"><i class="fas fa-credit-card"></i> Payments</button>
+    </div>
+
+    <!-- PANEL 1: DASHBOARD -->
+    <div id="dashboardPanel" class="dashboard-panel active-panel">
+        <div class="stats-grid">
+            <div class="stat-card"><div><h3>Total Rooms</h3><div class="stat-number" id="statTotalRooms">0</div></div><i class="fas fa-building stat-icon"></i></div>
+            <div class="stat-card"><div><h3>Occupied Rooms</h3><div class="stat-number" id="statOccupied">0</div></div><i class="fas fa-bed stat-icon"></i></div>
+            <div class="stat-card"><div><h3>Available Rooms</h3><div class="stat-number" id="statAvailable">0</div></div><i class="fas fa-check-circle stat-icon"></i></div>
+            <div class="stat-card"><div><h3>Total Residents</h3><div class="stat-number" id="statResidents">0</div></div><i class="fas fa-user-friends stat-icon"></i></div>
+            <div class="stat-card"><div><h3>Pending Fees</h3><div class="stat-number" id="statPendingFees">0</div></div><i class="fas fa-clock stat-icon"></i></div>
+            <div class="stat-card"><div><h3>Total Revenue</h3><div class="stat-number" id="statRevenue">$0</div></div><i class="fas fa-dollar-sign stat-icon"></i></div>
+        </div>
+        <div class="card">
+            <div class="flex-between"><h3><i class="fas fa-bell"></i> Recent Activities</h3><small>last 5 updates</small></div>
+            <ul id="activityList" style="margin-top: 1rem; list-style: none;">
+                <li>— No recent activity —</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- PANEL 2: ROOMS MANAGEMENT -->
+    <div id="roomsPanel" class="dashboard-panel">
+        <div class="flex-between" style="margin-bottom: 1.5rem;">
+            <h2><i class="fas fa-door-open"></i> Room Overview</h2>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="newRoomNumber" placeholder="Room number e.g., 204" style="padding: 8px 12px; border-radius: 40px; border: 1px solid #cbd5e1;">
+                <button id="addRoomBtn" class="primary">+ Add Room</button>
+            </div>
+        </div>
+        <div id="roomsGridContainer" class="room-grid"></div>
+        <div class="card" style="margin-top: 1.5rem;">
+            <h3>📋 Room Management</h3>
+            <p style="font-size: 0.8rem; margin-top: 6px;">💡 Click on an available room to assign a resident | Click on an occupied room to vacate</p>
+        </div>
+    </div>
+
+    <!-- PANEL 3: RESIDENTS -->
+    <div id="residentsPanel" class="dashboard-panel">
+        <div class="flex-between" style="margin-bottom: 1.5rem;">
+            <h2><i class="fas fa-user-plus"></i> Resident Management</h2>
+            <button id="openResidentModalBtn" class="primary"><i class="fas fa-plus"></i> Add Resident</button>
+        </div>
+        <div class="card" style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Full Name</th>
+                        <th>Room No</th>
+                        <th>Contact</th>
+                        <th>Monthly Rent</th>
+                        <th>Fee Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="residentsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- PANEL 4: PAYMENTS -->
+    <div id="paymentsPanel" class="dashboard-panel">
+        <div class="flex-between">
+            <h2><i class="fas fa-receipt"></i> Fee Transactions</h2>
+            <button id="recordPaymentBtn" class="primary"><i class="fas fa-plus-circle"></i> Record Payment</button>
+        </div>
+        <div class="card" style="margin-top: 1.5rem; overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Resident</th>
+                        <th>Amount</th>
+                        <th>Month</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="paymentsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+    <footer>HostelFlow — Real-time occupancy & fee tracking system</footer>
+</div>
+
+<!-- MODAL: Add/Edit Resident -->
+<div id="residentModal" class="modal">
+    <div class="modal-content">
+        <h3 id="modalTitle">Add New Resident</h3>
+        <div class="input-group" style="margin-top: 15px;">
+            <label>Full Name *</label>
+            <input id="residentName" placeholder="John Doe">
+        </div>
+        <div class="input-group" style="margin-top: 10px;">
+            <label>Phone / Contact</label>
+            <input id="residentContact" placeholder="+233 XX XXX">
+        </div>
+        <div class="input-group" style="margin-top: 10px;">
+            <label>Select Room (Available only) *</label>
+            <select id="residentRoomSelect"></select>
+        </div>
+        <div class="input-group" style="margin-top: 10px;">
+            <label>Monthly Rent ($)</label>
+            <input id="residentRent" type="number" placeholder="500" value="500">
+        </div>
+        <div style="display:flex; gap:12px; margin-top: 20px; justify-content:flex-end;">
+            <button id="closeModalBtn" class="small">Cancel</button>
+            <button id="saveResidentBtn" class="primary">Save Resident</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Record Payment -->
+<div id="paymentModal" class="modal">
+    <div class="modal-content">
+        <h3>Record Fee Payment</h3>
+        <div class="input-group" style="margin-top: 15px;">
+            <label>Resident *</label>
+            <select id="paymentResidentSelect"></select>
+        </div>
+        <div class="input-group" style="margin-top: 10px;">
+            <label>Amount ($) *</label>
+            <input id="paymentAmount" type="number" placeholder="e.g., 500">
+        </div>
+        <div class="input-group" style="margin-top: 10px;">
+            <label>Month (e.g., March 2026) *</label>
+            <input id="paymentMonth" placeholder="March 2026">
+        </div>
+        <div style="display:flex; gap:12px; margin-top:20px; justify-content:flex-end;">
+            <button id="closePaymentModalBtn" class="small">Cancel</button>
+            <button id="submitPaymentBtn" class="primary">Confirm Payment</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ------------------------- DATA MODELS -------------------------
+    let rooms = [];
+    let residents = [];
+    let payments = [];
+    let activities = [];
+
+    // Helper Functions
+    function addActivity(msg) {
+        const timestamp = new Date().toLocaleTimeString();
+        activities.unshift(`${timestamp} - ${msg}`);
+        if(activities.length > 10) activities.pop();
+        renderActivityFeed();
+    }
+
+    function renderActivityFeed() {
+        const activityList = document.getElementById("activityList");
+        if(activityList) {
+            if(activities.length === 0) {
+                activityList.innerHTML = '<li>— No recent activity —</li>';
+            } else {
+                activityList.innerHTML = activities.slice(0,5).map(a => `<li><i class="fas fa-circle" style="font-size: 0.4rem; vertical-align: middle; color:#3b82f6;"></i> ${a}</li>`).join('');
+            }
+        }
+    }
+
+    function computeFeeStatusForResidents() {
+        const currentMonthYear = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
+        residents.forEach(res => {
+            const residentPayments = payments.filter(p => p.residentId === res.id);
+            const hasCurrentMonth = residentPayments.some(p => p.month === currentMonthYear);
+            res.feeStatus = hasCurrentMonth ? 'paid' : 'pending';
+        });
+    }
+
+    function updateRoomStatuses() {
+        rooms.forEach(room => {
+            if(room.currentResidentId) {
+                const residentExists = residents.some(r => r.id === room.currentResidentId);
+                if(!residentExists) {
+                    room.status = "available";
+                    room.currentResidentId = null;
+                } else {
+                    room.status = "occupied";
+                }
+            } else {
+                room.status = "available";
+            }
+        });
+    }
+
+    function saveToLocalStorage() {
+        const data = { rooms, residents, payments };
+        localStorage.setItem('hostelData', JSON.stringify(data));
+    }
+
+    function loadFromLocalStorage() {
+        const stored = localStorage.getItem('hostelData');
+        if(stored) {
+            try {
+                const data = JSON.parse(stored);
+                rooms = data.rooms || [];
+                residents = data.residents || [];
+                payments = data.payments || [];
+                updateRoomStatuses();
+                computeFeeStatusForResidents();
+                addActivity("Data loaded from storage");
+            } catch(e) {
+                console.error("Error loading data", e);
+                seedDemoData();
+            }
+        } else {
+            seedDemoData();
+        }
+        updateAllDashboards();
+    }
+
+    function seedDemoData() {
+        rooms = [
+            { id: 1, roomNumber: "101", status: "occupied", currentResidentId: 101 },
+            { id: 2, roomNumber: "102", status: "available", currentResidentId: null },
+            { id: 3, roomNumber: "103", status: "occupied", currentResidentId: 102 },
+            { id: 4, roomNumber: "104", status: "available", currentResidentId: null },
+            { id: 5, roomNumber: "105", status: "available", currentResidentId: null }
+        ];
+        residents = [
+            { id: 101, name: "Ama Serwaa", contact: "0244112233", roomId: 1, monthlyRent: 450, feeStatus: "pending" },
+            { id: 102, name: "Kwame Mensah", contact: "0556789012", roomId: 3, monthlyRent: 500, feeStatus: "paid" }
+        ];
+        payments = [
+            { id: 1, residentId: 102, amount: 500, month: new Date().toLocaleString('default', { month: 'long', year: 'numeric' }), date: new Date().toISOString().slice(0,10), status: "completed" }
+        ];
+        computeFeeStatusForResidents();
+        addActivity("Demo data loaded successfully");
+    }
+
+    function updateAllDashboards() {
+        updateRoomStatuses();
+        renderRoomsGrid();
+        renderResidentsTable();
+        renderPaymentsTable();
+        updateDashboardStats();
+        updateHeaderStats();
+        saveToLocalStorage();
+    }
+
+    function renderRoomsGrid() {
+        const container = document.getElementById("roomsGridContainer");
+        if(!container) return;
+        if(rooms.length === 0) {
+            container.innerHTML = "<p style='text-align:center; padding: 2rem;'>No rooms yet. Add your first room above!</p>";
+            return;
+        }
+        container.innerHTML = rooms.map(room => `
+            <div class="room-card ${room.status}" onclick="handleRoomClick(${room.id})">
+                <div class="room-number">🚪 ${room.roomNumber}</div>
+                <div class="badge ${room.status === 'occupied' ? 'occupied' : 'available'}">${room.status === 'occupied' ? 'Occupied' : 'Available'}</div>
+                ${room.status === 'occupied' ? `<small><i class="fas fa-user"></i> ${getResidentName(room.currentResidentId)}</small>` : '<small>Click to assign</small>'}
+            </div>
+        `).join('');
+    }
+
+    function getResidentName(residentId) {
+        const resident = residents.find(r => r.id === residentId);
+        return resident ? resident.name : 'Unknown';
+    }
+
+    window.handleRoomClick = function(roomId) {
+        const room = rooms.find(r => r.id === roomId);
+        if(!room) return;
+        
+        if(room.status === 'occupied') {
+            const resident = residents.find(r => r.id === room.currentResidentId);
+            if(confirm(`Remove ${resident?.name || 'resident'} from room ${room.roomNumber}?`)) {
+                if(resident) {
+                    resident.roomId = null;
+                }
+                room.currentResidentId = null;
+                room.status = "available";
+                addActivity(`Room ${room.roomNumber} vacated by ${resident?.name || 'resident'}`);
+                updateAllDashboards();
+            }
+        } else {
+            // Available room - open assignment modal
+            openAssignmentModal(roomId);
+        }
+    };
+
+    function openAssignmentModal(roomId) {
+        const room = rooms.find(r => r.id === roomId);
+        if(!room) return;
+        
+        document.getElementById("modalTitle").innerText = `Assign Resident to Room ${room.roomNumber}`;
+        const roomSelect = document.getElementById("residentRoomSelect");
+        roomSelect.innerHTML = `<option value="${room.id}">${room.roomNumber}</option>`;
+        document.getElementById("residentName").value = "";
+        document.getElementById("residentContact").value = "";
+        document.getElementById("residentRent").value = "500";
+        document.getElementById("residentModal").style.display = "flex";
+        
+        // Store temporary assignment target
+        window.tempAssignRoomId = roomId;
+        
+        document.getElementById("saveResidentBtn").onclick = () => {
+            const name = document.getElementById("residentName").value.trim();
+            const contact = document.getElementById("residentContact").value.trim();
+            const rent = parseFloat(document.getElementById("residentRent").value);
+            
+            if(!name) {
+                alert("Please enter resident name");
+                return;
+            }
+            
+            const targetRoom = rooms.find(r => r.id === roomId);
+            if(!targetRoom || targetRoom.status !== "available") {
+                alert("Room is no longer available");
+                closeModals();
+                updateAllDashboards();
+                return;
+            }
+            
+            const newId = Date.now();
+            const newResident = { 
+                id: newId, 
+                name: name, 
+                contact: contact || "Not provided", 
+                roomId: targetRoom.id, 
+                monthlyRent: rent || 400, 
+                feeStatus: "pending" 
+            };
+            residents.push(newResident);
+            targetRoom.currentResidentId = newId;
+            targetRoom.status = "occupied";
+            addActivity(`New resident ${name} assigned to room ${targetRoom.roomNumber}`);
+            closeModals();
+            updateAllDashboards();
+        };
+    }
+
+    function renderResidentsTable() {
+        const tbody = document.getElementById("residentsTableBody");
+        if(!tbody) return;
+        
+        if(residents.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No residents yet. Click "Add Resident" to get started.</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = residents.map(res => {
+            const roomObj = rooms.find(r => r.id === res.roomId);
+            const roomNum = roomObj ? roomObj.roomNumber : "Not assigned";
+            return `
+                <tr>
+                    <td>${res.id}</td>
+                    <td><strong>${escapeHtml(res.name)}</strong></td>
+                    <td>${roomNum}</td>
+                    <td>${escapeHtml(res.contact)}</td>
+                    <td>$${res.monthlyRent}</td>
+                    <td><span class="badge ${res.feeStatus === 'paid' ? 'paid' : 'pending'}">${res.feeStatus === 'paid' ? 'Paid' : 'Pending'}</span></td>
+                    <td>
+                        <i class="fas fa-exchange-alt action-icon" onclick="changeResidentRoom(${res.id})" title="Change Room"></i>
+                        <i class="fas fa-trash-alt action-icon" onclick="deleteResident(${res.id})" title="Delete Resident" style="color:#ef4444;"></i>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    window.deleteResident = function(id) {
+        const resident = residents.find(r => r.id === id);
+        if(!resident) return;
+        
+        if(confirm(`Remove resident "${resident.name}"? They will vacate their room.`)) {
+            if(resident.roomId) {
+                const room = rooms.find(r => r.id === resident.roomId);
+                if(room) {
+                    room.currentResidentId = null;
+                    room.status = "available";
+                }
+            }
+            residents = residents.filter(r => r.id !== id);
+            // Also remove their payment records
+            payments = payments.filter(p => p.residentId !== id);
+            addActivity(`Removed resident ${resident.name}`);
+            updateAllDashboards();
+        }
+    };
+
+    window.changeResidentRoom = function(resId) {
+        const resident = residents.find(r => r.id === resId);
+        if(!resident) return;
+        
+        const availableRooms = rooms.filter(r => r.status === "available");
+        if(availableRooms.length === 0) {
+            alert("No available rooms to move to. Please vacate a room first.");
+            return;
+        }
+        
+        const roomList = availableRooms.map(r => `${r.roomNumber}`).join(", ");
+        const newRoomNum = prompt(`Available rooms: ${roomList}\n\nEnter room number to move ${resident.name} to:`);
+        
+        if(newRoomNum) {
+            const targetRoom = rooms.find(r => r.roomNumber === newRoomNum && r.status === "available");
+            if(targetRoom) {
+                // Vacate old room
+                if(resident.roomId) {
+                    const oldRoom = rooms.find(r => r.id === resident.roomId);
+                    if(oldRoom) {
+                        oldRoom.currentResidentId = null;
+                        oldRoom.status = "available";
+                    }
+                }
+                // Assign to new room
+                resident.roomId = targetRoom.id;
+                targetRoom.currentResidentId = resident.id;
+                targetRoom.status = "occupied";
+                addActivity(`${resident.name} moved to room ${targetRoom.roomNumber}`);
+                updateAllDashboards();
+            } else {
+                alert("Room not available or invalid room number.");
+            }
+        }
+    };
+
+    function renderPaymentsTable() {
+        const tbody = document.getElementById("paymentsTableBody");
+        if(!tbody) return;
+        
+        if(payments.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No payment records yet. Click "Record Payment" to add.</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = payments.map(pay => {
+            const res = residents.find(r => r.id === pay.residentId);
+            return `
+                <tr>
+                    <td>${res ? escapeHtml(res.name) : "Unknown"}</td>
+                    <td><strong>$${pay.amount}</strong></td>
+                    <td>${escapeHtml(pay.month)}</td>
+                    <td>${pay.date}</td>
+                    <td><span class="badge paid">Paid</span></td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function updateDashboardStats() {
+        const totalRooms = rooms.length;
+        const occupied = rooms.filter(r => r.status === "occupied").length;
+        const available = totalRooms - occupied;
+        const totalRes = residents.length;
+        const pendingFees = residents.filter(r => r.feeStatus === "pending").length;
+        const revenue = payments.reduce((sum, p) => sum + p.amount, 0);
+        
+        document.getElementById("statTotalRooms").innerText = totalRooms;
+        document.getElementById("statOccupied").innerText = occupied;
+        document.getElementById("statAvailable").innerText = available;
+        document.getElementById("statResidents").innerText = totalRes;
+        document.getElementById("statPendingFees").innerText = pendingFees;
+        document.getElementById("statRevenue").innerText = `$${revenue}`;
+    }
+    
+    function updateHeaderStats() {
+        document.getElementById("totalRoomsHeader").innerText = rooms.length;
+        document.getElementById("totalOccupantsHeader").innerText = residents.length;
+    }
+
+    function closeModals() {
+        document.getElementById("residentModal").style.display = "none";
+        document.getElementById("paymentModal").style.display = "none";
+        window.tempAssignRoomId = null;
+    }
+
+    // Event Listeners
+    document.getElementById("addRoomBtn")?.addEventListener("click", () => {
+        const roomNum = document.getElementById("newRoomNumber").value.trim();
+        if(!roomNum) {
+            alert("Please enter a room number");
+            return;
+        }
+        if(rooms.some(r => r.roomNumber === roomNum)) {
+            alert("Room number already exists!");
+            return;
+        }
+        const newId = Date.now();
+        rooms.push({ 
+            id: newId, 
+            roomNumber: roomNum, 
+            status: "available", 
+            currentResidentId: null 
+        });
+        addActivity(`Added new room ${roomNum}`);
+        updateAllDashboards();
+        document.getElementById("newRoomNumber").value = "";
+    });
+
+    document.getElementById("openResidentModalBtn")?.addEventListener("click", () => {
+        document.getElementById("modalTitle").innerText = "Add New Resident";
+        const roomSelect = document.getElementById("residentRoomSelect");
+        const availableRooms = rooms.filter(r => r.status === "available");
+        
+        if(availableRooms.length === 0) {
+            alert("No available rooms! Please add a room or vacate one first.");
+            return;
+        }
+        
+        roomSelect.innerHTML = availableRooms.map(r => `<option value="${r.id}">${r.roomNumber}</option>`).join('');
+        document.getElementById("residentName").value = "";
+        document.getElementById("residentContact").value = "";
+        document.getElementById("residentRent").value = "500";
+        document.getElementById("residentModal").style.display = "flex";
+        
+        document.getElementById("saveResidentBtn").onclick = () => {
+            const name = document.getElementById("residentName").value.trim();
+            const contact = document.getElementById("residentContact").value.trim();
+            const roomId = parseInt(document.getElementById("residentRoomSelect").value);
+            const rent = parseFloat(document.getElementById("residentRent").value);
+            
+            if(!name) {
+                alert("Please enter resident name");
+                return;
+            }
+            
+            const room = rooms.find(r => r.id === roomId);
+            if(!room || room.status !== "available") {
+                alert("Selected room is no longer available");
+                closeModals();
+                updateAllDashboards();
+                return;
+            }
+            
+            const newId = Date.now();
+            const newResident = { 
+                id: newId, 
+                name: name,
